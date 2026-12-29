@@ -1,6 +1,6 @@
 {
   "domain": "homelab",
-  "name": "HomeLab",
+  "name": "Custom HomeLab",
   "codeowners": [
     "@themistoapp"
   ],
@@ -8,10 +8,10 @@
   "dependencies": [
     "recorder"
   ],
-  "documentation": "https://github.com/themistoapp/ha-halo-homelab",
+  "documentation": "https://github.com/themistoapp/ha-custom-homelab",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/themistoapp/ha-halo-homelab/issues",
+  "issue_tracker": "https://github.com/themistoapp/ha-custom-homelab/issues",
   "requirements": [],
   "version": "0.7.0"
 }

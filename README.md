@@ -1,4 +1,4 @@
-# HomeLab for Home Assistant
+# Custom HomeLab for Home Assistant
 
 Brings things you run at home into Home Assistant, each set up from a form with no YAML:
 
@@ -14,9 +14,9 @@ It only reads. Nothing is changed on any of them.
 ## Set up
 
 1. In HACS, open the ⋮ menu → **Custom repositories** and add
-   `https://github.com/themistoapp/ha-halo-homelab` as an **Integration**. Install **HomeLab**
+   `https://github.com/themistoapp/ha-custom-homelab` as an **Integration**. Install **Custom HomeLab**
    and restart Home Assistant.
-2. **Settings → Devices & services → Add integration → HomeLab**, and pick a source.
+2. **Settings → Devices & services → Add integration → Custom HomeLab**, and pick a source.
 3. Enter its address. Repeat for each source you have.
 
 To change an address or key later, open the integration and choose **Reconfigure** on that source.
