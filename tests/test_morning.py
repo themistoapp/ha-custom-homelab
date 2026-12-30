@@ -62,11 +62,11 @@ async def morning(hass, freezer, tmp_path):
         phone = "  - domain: mobile_app\n    type: notify\n    device_id: !input phone\n    title:"
         assert phone in text
         # No phone here: the same message goes to a stand-in.
-        text = text.replace(phone, "  - action: notify.test\n    data:\n      title:").replace('    message: "{{ message[0]', '      message: "{{ message[0]').replace("    data:\n      tag: homelab-morning\n", "")
+        text = text.replace(phone, "  - action: notify.test\n    data:\n      title:").replace('    message: "{{ message[0]', '      message: "{{ message[0]').replace("    data:\n      tag:", "      data:\n        tag:").replace("      url:", "        url:").replace("      clickAction:", "        clickAction:")
         (folder / "morning_summary.yaml").write_text(text)
         inputs = {
             "phone": "x", "person": "Sam", "weather": "weather.home", "ev_energy": EV, "tub_energy": TUB, "tub": "climate.tub", "battery_energy": ECO, "battery_level": "sensor.soc",
-            "costs": [f"sensor.cost{i}" for i in range(len(costs))], "backup": "sensor.nas_last_backup", "ignored": list(ignored),
+            "costs": [f"sensor.cost{i}" for i in range(len(costs))], "backup": "sensor.nas_last_backup", "ignored": list(ignored), "dashboard": "/lovelace/morning",
         }  # fmt: skip
         try:
             assert await async_setup_component(hass, "automation", {"automation": {"alias": "Morning", "use_blueprint": {"path": "homelab/morning_summary.yaml", "input": inputs}}})
@@ -78,7 +78,7 @@ async def morning(hass, freezer, tmp_path):
             (folder / "morning_summary.yaml").unlink()
         await hass.services.async_call("automation", "turn_off", {"entity_id": "automation.morning"}, blocking=True)
         assert len(sent) == 1 and sent[0].data["title"] == "Good morning Sam"
-        print(sent[0].data["message"])
+        assert sent[0].data["data"] == {"tag": "homelab-morning", "url": "/lovelace/morning", "clickAction": "/lovelace/morning"}
         return sent[0].data["message"].split("\n")
 
     return run

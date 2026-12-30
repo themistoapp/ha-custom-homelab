@@ -84,6 +84,12 @@ blueprint:
           filter:
             - integration: homelab
               domain: sensor
+    dashboard:
+      name: Dashboard to open
+      description: What tapping the message opens, such as /lovelace/morning. Leave empty for just the app.
+      default: ""
+      selector:
+        text:
     ignored:
       name: Services to ignore
       description: Uptime Kuma status sensors that shouldn't be reported.
@@ -112,6 +118,7 @@ variables:
   costs: !input costs
   backup: !input backup
   ignored: !input ignored
+  dashboard: !input dashboard
 
 actions:
   # Each part carries on without the others.
@@ -207,3 +214,5 @@ actions:
     message: "{{ message[0] | upper }}{{ message[1:] }}"
     data:
       tag: homelab-morning
+      url: "{{ dashboard or '/' }}"
+      clickAction: "{{ dashboard or '/' }}"
