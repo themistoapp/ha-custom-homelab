@@ -140,7 +140,7 @@ NAS_SENSORS = [
     _s("next_backup", lambda d: _time(d.get("next_backup")), kind=Kind.TIMESTAMP, stat=None),
     _s(
         "last_backup", lambda d: _time((d.get("last_backup") or {}).get("finished")), kind=Kind.TIMESTAMP, stat=None,
-        attrs=lambda d: {"running": d.get("backup_running"), **{k: (d.get("last_backup") or {}).get(k) for k in ("result", "message", "added", "seconds")}},
+        attrs=lambda d: {"running": d.get("backup_running"), **{k: (d.get("last_backup") or {}).get(k) for k in ("result", "message", "added", "added_gb", "seconds", "awake_seconds")}},
     ),
 ]  # fmt: skip
 
