@@ -119,6 +119,25 @@
       },
       "standing": {
         "default": "mdi:cash-clock"
+      },
+      "next_backup": {
+        "default": "mdi:clock-outline"
+      },
+      "last_backup": {
+        "default": "mdi:backup-restore"
+      }
+    },
+    "switch": {
+      "power": {
+        "default": "mdi:nas"
+      }
+    },
+    "event": {
+      "backup": {
+        "default": "mdi:backup-restore"
+      },
+      "power": {
+        "default": "mdi:power"
       }
     }
   }

@@ -18,7 +18,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .adsb import Logbook, snapshot
-from .api import AdsbClient, Fr24Client, HomeLabAuthError, HomeLabError, TailwindClient, WeatherClient
+from .api import AdsbClient, Fr24Client, HomeLabAuthError, HomeLabError, NasClient, TailwindClient, WeatherClient
 from .const import (
     ADSB,
     ADSB_MAX_AGE,
@@ -34,6 +34,7 @@ from .const import (
     DOMAIN,
     GLOW,
     INTERVALS,
+    NAS,
     TAILWIND,
     WEATHER,
     WEATHER_MAX_AGE,
@@ -281,4 +282,32 @@ class GlowCoordinator(HomeLabCoordinator):
             await self.store.async_save(self.saved)
 
 
-COORDINATORS = {ADSB: AdsbCoordinator, WEATHER: WeatherCoordinator, TAILWIND: TailwindCoordinator, GLOW: GlowCoordinator}
+class NasCoordinator(HomeLabCoordinator):
+    def __init__(self, hass: HomeAssistant, entry: HomeLabEntry) -> None:
+        super().__init__(hass, entry)
+        self.client = NasClient(self.session, entry.data[CONF_ADDRESS], entry.data.get(CONF_KEY))
+        self.store = logbook_store(hass, entry.entry_id)
+        self.seen: dict[str, str] = {}
+
+    async def _async_setup(self) -> None:
+        self.seen = await self.store.async_load() or {}
+
+    async def _fetch(self) -> dict[str, Any]:
+        return await self.client.status()
+
+    @callback
+    def new_events(self, kind: str) -> list[dict[str, Any]]:
+        """Those not given before, oldest first, even from while Home Assistant was off. The first time, only the latest."""
+        events = [e for e in self.data.get("events") or [] if e.get("kind") == kind and e.get("id")]
+        seen = self.seen.get(kind)
+        new = events[-1:] if seen is None else [e for e in events if int(e["id"]) > int(seen)]
+        if new:
+            self.seen[kind] = new[-1]["id"]
+            self.store.async_delay_save(lambda: self.seen, 1)
+        return new
+
+    async def async_stop(self) -> None:
+        await self.store.async_save(self.seen)
+
+
+COORDINATORS = {ADSB: AdsbCoordinator, WEATHER: WeatherCoordinator, TAILWIND: TailwindCoordinator, GLOW: GlowCoordinator, NAS: NasCoordinator}

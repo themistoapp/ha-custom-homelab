@@ -27,7 +27,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import ADSB, CONF_FR24, CONF_SOURCE, GLOW, WEATHER
+from .const import ADSB, CONF_FR24, CONF_SOURCE, GLOW, NAS, WEATHER
 from .coordinator import HomeLabEntry, TailwindCoordinator
 from .entity import HomeLabEntity
 
@@ -132,6 +132,18 @@ GLOW_SENSORS = [
     READ_AT,
 ]
 
+def _time(value: str | None) -> Any:
+    return dt_util.parse_datetime(value) if value else None
+
+
+NAS_SENSORS = [
+    _s("next_backup", lambda d: _time(d.get("next_backup")), kind=Kind.TIMESTAMP, stat=None),
+    _s(
+        "last_backup", lambda d: _time((d.get("last_backup") or {}).get("finished")), kind=Kind.TIMESTAMP, stat=None,
+        attrs=lambda d: {"running": d.get("backup_running"), **{k: (d.get("last_backup") or {}).get(k) for k in ("result", "message", "added", "seconds")}},
+    ),
+]  # fmt: skip
+
 TAILWIND_SENSORS = [
     _s("boards_online", lambda d: d["online"], "boards"),
     _s("boards_total", lambda d: d["total"], "boards", stat=None, **HEALTH),
@@ -159,6 +171,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomeLabEntry, async_add_
         async_add_entities([*(WeatherSensor(coordinator, d) for d in WEATHER_SENSORS), HomeLabSensor(coordinator, READ_AT)])
     elif source == GLOW:
         async_add_entities(HomeLabSensor(coordinator, d) for d in GLOW_SENSORS)
+    elif source == NAS:
+        async_add_entities(HomeLabSensor(coordinator, d) for d in NAS_SENSORS)
     elif isinstance(coordinator, TailwindCoordinator):
         with_token = "version" in coordinator.data
         async_add_entities(HomeLabSensor(coordinator, d) for d in [*TAILWIND_SENSORS, *(SERVER_SENSORS if with_token else [])])

@@ -10,8 +10,8 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import NumberSelector, NumberSelectorConfig, NumberSelectorMode, TextSelector, TextSelectorConfig, TextSelectorType
 
-from .api import AdsbClient, Fr24Client, HomeLabAuthError, HomeLabError, HomeLabNotFound, TailwindClient, WeatherClient, base_url
-from .const import ADSB, CONF_ADDRESS, CONF_EMAIL, CONF_FR24, CONF_KEY, CONF_PASSWORD, CONF_RATE, CONF_SOURCE, CONF_STANDING, DOMAIN, GLOW, SOURCES, TAILWIND, TITLES, WEATHER
+from .api import AdsbClient, Fr24Client, HomeLabAuthError, HomeLabError, HomeLabNotFound, NasClient, TailwindClient, WeatherClient, base_url
+from .const import ADSB, CONF_ADDRESS, CONF_EMAIL, CONF_FR24, CONF_KEY, CONF_PASSWORD, CONF_RATE, CONF_SOURCE, CONF_STANDING, DOMAIN, GLOW, NAS, SOURCES, TAILWIND, TITLES, WEATHER
 from .glow import GlowClient
 
 PENCE = NumberSelector(NumberSelectorConfig(min=0, max=1000, step="any", mode=NumberSelectorMode.BOX, unit_of_measurement="p"))
@@ -25,7 +25,7 @@ def _schema(source: str) -> vol.Schema:
     if source == ADSB:
         fields[vol.Optional(CONF_FR24)] = TextSelector()
     else:
-        fields[vol.Optional(CONF_KEY)] = SECRET
+        fields[vol.Required(CONF_KEY) if source == NAS else vol.Optional(CONF_KEY)] = SECRET
     return vol.Schema(fields)
 
 
@@ -44,6 +44,9 @@ class HomeLabConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_tailwind(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return await self._source_step("tailwind", "tailwind", user_input)
+
+    async def async_step_nas(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._source_step("nas", "nas", user_input)
 
     async def async_step_glow(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is None and not self._offered and self._other_glow():
@@ -110,6 +113,8 @@ class HomeLabConfigFlow(ConfigFlow, domain=DOMAIN):
                         return {CONF_FR24: "no_feeder"}
             elif source == WEATHER:
                 await WeatherClient(session, data[CONF_ADDRESS], data.get(CONF_KEY)).current()
+            elif source == NAS:
+                await NasClient(session, data[CONF_ADDRESS], data[CONF_KEY]).status()
             else:
                 await TailwindClient(session, data[CONF_ADDRESS], data.get(CONF_KEY)).status()
         except HomeLabAuthError:

@@ -17,10 +17,11 @@ CONF_FR24 = "fr24"
 WEATHER = "weather"
 TAILWIND = "tailwind"
 GLOW = "glow"
-SOURCES = [ADSB, WEATHER, TAILWIND, GLOW]
-TITLES = {ADSB: "ADS-B receiver", WEATHER: "Weather station", TAILWIND: "Tailwind", GLOW: "Gas meter"}
+NAS = "nas"
+SOURCES = [ADSB, WEATHER, TAILWIND, GLOW, NAS]
+TITLES = {ADSB: "ADS-B receiver", WEATHER: "Weather station", TAILWIND: "Tailwind", GLOW: "Gas meter", NAS: "NAS"}
 
-INTERVALS = {ADSB: timedelta(seconds=15), WEATHER: timedelta(minutes=1), TAILWIND: timedelta(minutes=1), GLOW: timedelta(minutes=30)}
+INTERVALS = {ADSB: timedelta(seconds=15), WEATHER: timedelta(minutes=1), TAILWIND: timedelta(minutes=1), GLOW: timedelta(minutes=30), NAS: timedelta(seconds=30)}
 # The weather station's highs and lows move slowly.
 DAILY_EVERY = timedelta(minutes=10)
 WEATHER_MAX_AGE = timedelta(minutes=15)

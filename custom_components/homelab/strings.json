@@ -7,7 +7,8 @@
           "adsb": "ADS-B receiver",
           "weather": "Weather station",
           "tailwind": "Tailwind",
-          "glow": "Gas meter (Hildebrand Glow)"
+          "glow": "Gas meter (Hildebrand Glow)",
+          "nas": "NAS and its backup"
         }
       },
       "adsb": {
@@ -89,6 +90,18 @@
           "password": "Password",
           "rate": "Unit rate, pence per kWh (optional)",
           "standing": "Standing charge, pence per day (optional)"
+        }
+      },
+      "nas": {
+        "title": "NAS and its backup",
+        "description": "Reads nas-agent on the server that backs up to the NAS, and turns the NAS on and off.",
+        "data": {
+          "address": "Address",
+          "key": "Token"
+        },
+        "data_description": {
+          "address": "The server running nas-agent, not the NAS, such as 192.168.0.10:4030.",
+          "key": "The one in /etc/nas-agent.token on that server."
         }
       }
     },
@@ -288,6 +301,44 @@
       },
       "standing": {
         "name": "Standing charge"
+      },
+      "next_backup": {
+        "name": "Next backup"
+      },
+      "last_backup": {
+        "name": "Last backup"
+      }
+    },
+    "switch": {
+      "power": {
+        "name": "Power"
+      }
+    },
+    "event": {
+      "backup": {
+        "name": "Backup",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "started": "Started",
+              "ok": "Finished",
+              "warning": "Finished with a warning",
+              "failed": "Failed"
+            }
+          }
+        }
+      },
+      "power": {
+        "name": "Power event",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "turned_on": "Turned on",
+              "turned_off": "Turned off",
+              "wake_failed": "Didn’t wake"
+            }
+          }
+        }
       }
     }
   }

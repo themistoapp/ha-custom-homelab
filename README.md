@@ -8,8 +8,9 @@ Brings things you run at home into Home Assistant, each set up from a form with 
 | **Weather station** | A Supabase API with `weather_current` and `weather_daily` functions | Temperature with today's high and low, humidity, pressure and its trend, wind, gusts and rain, and the station's own Wi-Fi, running time and version |
 | **Tailwind** | A Tailwind server | How many boards are online and, with its diagnostics token, the server's version and a picture of each board's panel, its cards, firmware, Wi-Fi strength, running time and last contact |
 | **Gas meter** | Hildebrand's Glow service, with your Bright app sign-in | Gas use and cost for up to 13 months, dated by when the gas was used, for Halo's NSP Usage card and the Energy dashboard |
+| **NAS and its backup** | `nas-agent`, on the server that backs up to the NAS | A switch to turn the NAS on and off, events for each backup and power change, and when the last and next backups are |
 
-It only reads. Nothing is changed on any of them.
+It only reads, apart from the NAS switch.
 
 ## Set up
 
@@ -66,6 +67,17 @@ For a UK smart gas meter that shows in Hildebrand's **Bright** app. Enter the em
   of their own use the present price, so they are approximate if it has changed.
 - **Standing charge** is a statistic of its own, once a day. If Glow's costs already include it, it isn't added again.
 - [Halo Cards](https://github.com/themistoapp/halo-cards)' NSP Usage card finds this meter by itself.
+
+## NAS and its backup
+
+Enter the address of the server running `nas-agent` (not the NAS itself), such as `192.168.0.10:4030`, and the token
+from `/etc/nas-agent.token` on that server.
+
+- **Power** turns the NAS on or off. Turning it off is refused while a backup is running, and the error says so.
+- **Backup** is an event: `started`, `ok`, `warning` or `failed`, with its message, length and how much it added. Events
+  from while Home Assistant was off are given when it returns, so use the `at` attribute for the real time.
+- **Power event** is `turned_on`, `turned_off` or `wake_failed`, and `by` says who asked.
+- **Next backup** is when the NAS will next be woken, if it is off. It is unknown if the schedule is turned off.
 
 ## Tailwind
 

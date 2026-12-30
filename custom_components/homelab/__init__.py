@@ -1,4 +1,4 @@
-"""HomeLab: an ADS-B receiver, a weather station and Tailwind in Home Assistant."""
+"""HomeLab: an ADS-B receiver, a weather station, Tailwind, a gas meter and a NAS in Home Assistant."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_SOURCE
 from .coordinator import COORDINATORS, HomeLabEntry, logbook_store
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.IMAGE, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.IMAGE, Platform.SENSOR, Platform.SWITCH]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HomeLabEntry) -> bool:

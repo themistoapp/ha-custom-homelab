@@ -1,4 +1,4 @@
-"""Reads each source over HTTP. Nothing is ever written to them."""
+"""Reads each source over HTTP. Only the NAS is ever told to do anything: turn on or off."""
 
 from __future__ import annotations
 
@@ -153,3 +153,29 @@ class TailwindClient:
         except (ClientError, asyncio.TimeoutError):
             return None
         return data if data.startswith(PNG) else None
+
+
+class NasClient:
+    """nas-agent, on the server that backs up to the NAS."""
+
+    def __init__(self, session: ClientSession, address: str, token: str | None) -> None:
+        self._session = session
+        self._base = base_url(address)
+        self._headers = {"Authorization": f"Bearer {token or ''}"}
+
+    async def status(self) -> dict[str, Any]:
+        data = await get_json(self._session, f"{self._base}/status", self._headers)
+        if "nas" not in data or "on" not in data:
+            raise HomeLabError("That address isn't nas-agent")
+        return data
+
+    async def power(self, on: bool) -> None:
+        """Asks for it to be turned on or off. An error says why it was refused, such as a backup running."""
+        try:
+            async with self._session.post(f"{self._base}/power", json={"on": on}, headers=self._headers, timeout=TIMEOUT) as res:
+                if res.status < 400:
+                    return
+                answer = await res.json(content_type=None)
+        except (ClientError, asyncio.TimeoutError, UnicodeDecodeError, ValueError) as err:
+            raise HomeLabError("The server didn't answer") from err
+        raise HomeLabError(str(answer.get("error") if isinstance(answer, dict) else res.status))
