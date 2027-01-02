@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+from ipaddress import ip_address
 from typing import Any
 from urllib.parse import quote
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
+from yarl import URL
 
 TIMEOUT = ClientTimeout(total=10)
 PNG = b"\x89PNG"
@@ -24,10 +26,28 @@ class HomeLabNotFound(HomeLabError):
     """There is nothing at that address."""
 
 
+# Endings of names that only mean something at home.
+HOME_NAMES = (".local", ".lan", ".lab", ".home", ".internal", ".home.arpa", ".localdomain")
+
+
+def _at_home(address: str) -> bool:
+    """Whether an address without http:// or https:// is on a home network or VPN, rather than the internet."""
+    try:
+        host = URL(f"http://{address}").host or ""
+    except ValueError:
+        return True
+    try:
+        return not ip_address(host).is_global
+    except ValueError:
+        return "." not in host or host.endswith(HOME_NAMES)
+
+
 def base_url(address: str) -> str:
-    """A bare address such as 192.168.0.10:8080 is plain http, as on a home network."""
+    """A bare address is plain http at home, such as 192.168.0.10:8080, and https on the internet, as keys are sent to it."""
     address = address.strip().rstrip("/")
-    return address if address.startswith(("http://", "https://")) else f"http://{address}"
+    if address.startswith(("http://", "https://")):
+        return address
+    return f"{'http' if _at_home(address) else 'https'}://{address}"
 
 
 async def get_json(session: ClientSession, url: str, headers: dict[str, str] | None = None) -> dict[str, Any]:

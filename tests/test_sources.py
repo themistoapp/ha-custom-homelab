@@ -8,6 +8,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
+from custom_components.homelab.api import base_url
 from custom_components.homelab.const import DOMAIN
 
 from .fixtures import DAILY, DIAGNOSTICS, HEALTH, STATS, WEATHER, plane
@@ -245,3 +246,20 @@ async def test_no_feeder_by_default(hass, aioclient_mock):
     await add(hass, "adsb", {"address": HOST})
     assert hass.states.get("binary_sensor.ads_b_receiver_fr24_feeder") is None
     assert hass.states.get("sensor.ads_b_receiver_aircraft").attributes["fr24"] is None
+
+
+@pytest.mark.parametrize(
+    ("typed", "used"),
+    [
+        ("192.168.0.10:8080/", "http://192.168.0.10:8080"),
+        ("100.64.0.5", "http://100.64.0.5"),
+        ("homeserver:4026", "http://homeserver:4026"),
+        ("pi.local", "http://pi.local"),
+        ("weather.example.com", "https://weather.example.com"),
+        ("weather.example.com:8443/base", "https://weather.example.com:8443/base"),
+        ("8.8.8.8", "https://8.8.8.8"),
+        ("http://weather.example.com", "http://weather.example.com"),
+    ],
+)
+def test_keys_only_go_unencrypted_at_home(typed, used):
+    assert base_url(typed) == used

@@ -16,8 +16,7 @@ jobs:
           tag="v$(python3 -c "import json;print(json.load(open('custom_components/homelab/manifest.json'))['version'])")"
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then echo "$tag is already released"; else echo "name=$tag" >> "$GITHUB_OUTPUT"; fi
       - if: steps.tag.outputs.name
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.tag.outputs.name }}
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

@@ -79,16 +79,6 @@ from `/etc/nas-agent.token` on that server.
 - **Power event** is `turned_on`, `turned_off` or `wake_failed`, and `by` says who asked.
 - **Next backup** is when the NAS will next be woken, if it is off. It is unknown if the schedule is turned off.
 
-## Morning summary
-
-A blueprint for one message each morning: the forecast, last night's EV, hot tub and EcoFlow use, the NAS backup, what energy
-has cost so far today, and any services [Uptime Kuma](https://www.home-assistant.io/integrations/uptime_kuma/) says are down.
-In **Settings → Automations & scenes → Blueprints → Import blueprint**, enter:
-
-`https://github.com/themistoapp/ha-custom-homelab/blob/main/blueprints/automation/homelab/morning_summary.yaml`
-
-"Last night" is 11pm to 6am. Energy is read from long-term statistics, so choose running totals, not daily ones.
-
 ## Tailwind
 
 The address alone gives how many boards are online. For the server's version and each board, add
