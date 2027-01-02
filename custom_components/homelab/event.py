@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.components.event import EventEntity, EventEntityDescription
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CoreState, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import HomeLabEntry, NasCoordinator
@@ -30,6 +30,9 @@ class NasEvent(HomeLabEntity, EventEntity):
 
     @callback
     def _give(self) -> None:
+        # Automations only start listening once Home Assistant has started. The next read gives them.
+        if self.hass.state is not CoreState.running:
+            return
         for event in self.coordinator.new_events(self.entity_description.key):
             if event.get("type") in self.event_types:
                 # Home Assistant stamps it with the time now, so "at" says when it really happened.

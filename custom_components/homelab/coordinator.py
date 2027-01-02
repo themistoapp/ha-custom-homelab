@@ -81,6 +81,7 @@ class AdsbCoordinator(HomeLabCoordinator):
         self.feeder = Fr24Client(self.session, entry.data[CONF_FR24]) if entry.data.get(CONF_FR24) else None
         self.store = logbook_store(hass, entry.entry_id)
         self.log = Logbook()
+        self._saved_at = dt_util.utcnow()
 
     async def _async_setup(self) -> None:
         self.log = Logbook(await self.store.async_load())
@@ -93,7 +94,10 @@ class AdsbCoordinator(HomeLabCoordinator):
         data["receiving"] = abs(now.timestamp() - data["receiver_now"]) < ADSB_MAX_AGE
         if data["receiving"]:
             self.log.add(data["heard"], now)
-            self.store.async_delay_save(self.log.save, SAVE_AFTER)
+            # Not async_delay_save: each call restarts its wait, and this runs every few seconds.
+            if (at := dt_util.utcnow()) - self._saved_at >= timedelta(seconds=SAVE_AFTER):
+                self._saved_at = at
+                await self.store.async_save(self.log.save())
         del data["heard"]
         data["fr24"] = self.log.feeder(feeder, now) if self.feeder else None
         return {**data, **self.log.view(now)}

@@ -1,6 +1,7 @@
 """The NAS source: its switch, events and times."""
 
 import pytest
+from homeassistant.core import CoreState
 from homeassistant.exceptions import HomeAssistantError
 
 from .test_sources import HOST, add, clock, later  # noqa: F401
@@ -51,6 +52,17 @@ async def test_nas(hass, aioclient_mock, clock):  # noqa: F811
     serve(aioclient_mock, status=500)
     await later(hass, clock, seconds=31)
     assert hass.states.get("switch.nas_power").state == "unavailable"
+
+
+async def test_events_wait_for_start(hass, aioclient_mock, clock):  # noqa: F811
+    """What happened during a restart is given once automations can hear it."""
+    serve(aioclient_mock)
+    hass.set_state(CoreState.starting)
+    await add(hass, "nas", {"address": HOST, "key": "tok"})
+    assert hass.states.get("event.nas_backup").state == "unknown"
+    hass.set_state(CoreState.running)
+    await later(hass, clock, seconds=31)
+    assert hass.states.get("event.nas_backup").attributes["event_type"] == "ok"
 
 
 async def test_switch(hass, aioclient_mock, clock):  # noqa: F811

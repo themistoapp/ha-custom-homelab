@@ -263,3 +263,13 @@ async def test_no_feeder_by_default(hass, aioclient_mock):
 )
 def test_keys_only_go_unencrypted_at_home(typed, used):
     assert base_url(typed) == used
+
+
+async def test_plane_log_is_saved_while_running(hass, aioclient_mock, clock, hass_storage):
+    serve(aioclient_mock)
+    await add(hass, "adsb", {"address": HOST})
+    key = f"homelab.{hass.config_entries.async_entries('homelab')[0].entry_id}"
+    for _ in range(25):
+        serve(aioclient_mock)
+        await later(hass, clock, seconds=15)
+    assert hass_storage[key]["data"]
